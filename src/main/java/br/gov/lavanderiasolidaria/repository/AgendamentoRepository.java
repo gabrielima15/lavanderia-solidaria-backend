@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import br.gov.lavanderiasolidaria.model.Agendamento;
 import br.gov.lavanderiasolidaria.model.enums.StatusAgendamento;
 
@@ -11,9 +14,30 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
 
     List<Agendamento> findByStatus(StatusAgendamento status);
 
-    List<Agendamento> findByDataHoraInicioBetween(
-        LocalDateTime inicio,
-        LocalDateTime fim
+    List<Agendamento> findByDataHoraInicioBetween(LocalDateTime inicio, LocalDateTime fim);
+
+    @Query("""
+        SELECT COUNT(a)
+        FROM Agendamento a
+        WHERE a.status = br.gov.lavanderiasolidaria.model.enums.StatusAgendamento.AGENDADO
+          AND a.dataHoraInicio < :fim
+          AND a.dataHoraFim > :inicio
+        """)
+    long contarReservasAtivasNoIntervalo(
+        @Param("inicio") LocalDateTime inicio,
+        @Param("fim") LocalDateTime fim
     );
 
+    @Query("""
+        SELECT CASE WHEN COUNT(a) < :limiteVagas THEN TRUE ELSE FALSE END
+        FROM Agendamento a
+        WHERE a.status = br.gov.lavanderiasolidaria.model.enums.StatusAgendamento.AGENDADO
+          AND a.dataHoraInicio < :fim
+          AND a.dataHoraFim > :inicio
+        """)
+    boolean existeDisponibilidadeNoIntervalo(
+        @Param("inicio") LocalDateTime inicio,
+        @Param("fim") LocalDateTime fim,
+        @Param("limiteVagas") int limiteVagas
+    );
 }

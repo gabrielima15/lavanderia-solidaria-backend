@@ -1,16 +1,17 @@
 package br.gov.lavanderiasolidaria.dto.entrada;
-import br.gov.lavanderiasolidaria.model.enums.StatusLavagem;
-import jakarta.validation.constraints.*;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public record AtendimentoEntradaDTO(
-    @NotNull(message = "A quantidade de roupas é obrigatória.")
-    @Positive Integer quantidadeRoupas,
+    @Positive(message = "A quantidade de roupas deve ser positiva.")
+    Integer quantidadeRoupas,
 
-    @NotNull(message = "O peso é obrigatório.")
-    @Positive Double pesoKg,
+    @Positive(message = "O peso deve ser positivo.")
+    Double pesoKg,
 
-    @NotNull(message = "O status é obrigatório.")
-    StatusLavagem status,
+    br.gov.lavanderiasolidaria.model.enums.StatusLavagem status,
 
     @Size(max = 1000, message = "As observações devem ter no máximo 1000 caracteres.")
     String observacoes,
@@ -20,6 +21,6 @@ public record AtendimentoEntradaDTO(
 
     @Positive Integer agendamentoId,
 
-    @NotNull(message = "O usuário que registra é obrigatório.")
+    @NotNull(message = "O responsável pela entrada é obrigatório.")
     @Positive Integer usuarioRegistroId
 ) {}

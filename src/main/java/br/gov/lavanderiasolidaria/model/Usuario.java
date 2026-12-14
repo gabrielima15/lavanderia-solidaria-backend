@@ -1,41 +1,54 @@
 package br.gov.lavanderiasolidaria.model;
 
-import br.gov.lavanderiasolidaria.model.enuns.TIpoUsuario;
-import jakarta.persistence.*;
+import br.gov.lavanderiasolidaria.model.enums.TipoUsuario;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.EmbeddedColumnNaming;
 
+@Entity
+@Table(name = "usuarios")
 @Getter
 @Setter
-@Entity
-@Table(name = "")
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
-    @Column(name = "nome")
+    @Column(nullable = false, length = 150)
     private String nome;
 
-    @Column(name = "email")
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(name = "senha")
+    @Column(nullable = false, length = 255)
     private String senhaHash;
 
-    private TIpoUsuario tIpoUsuario;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TipoUsuario perfil;
 
-    @Column(name = "ativo")
-    private boolean isAtivo;
+    @Column(nullable = false)
+    private Boolean ativo;
 
-    public Usuario(String nome, String email, String senhaHash, TIpoUsuario tIpoUsuario, boolean isAtivo) {
-        this.nome = nome;
-        this.email = email;
-        this.senhaHash = senhaHash;
-        this.tIpoUsuario = tIpoUsuario;
-        this.isAtivo = isAtivo;
+    @PrePersist
+    public void prePersist() {
+        if (this.ativo == null) {
+            this.ativo = true;
+        }
     }
 }

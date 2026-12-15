@@ -16,6 +16,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -33,6 +35,7 @@ import br.gov.lavanderiasolidaria.repository.RegraAtendimentoRepository;
 import br.gov.lavanderiasolidaria.repository.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class AgendamentoServiceTest {
 
     @Mock AgendamentoRepository agendamentoRepository;
@@ -92,6 +95,41 @@ class AgendamentoServiceTest {
             ResponseStatusException.class, () -> service.criar(dados())
         );
 
+        assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
+    }
+
+    @Test
+    void rejeitaAgendamentoComPeriodoInvalido() {
+        AgendamentoEntradaDTO invalido = new AgendamentoEntradaDTO(
+            inicio, inicio, null, 1, 2
+        );
+        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
+            () -> service.criar(invalido));
+        assertEquals(HttpStatus.BAD_REQUEST, erro.getStatusCode());
+    }
+
+    @Test
+    void rejeitaBeneficiarioInativo() {
+        when(beneficiarioRepository.findById(1))
+            .thenReturn(Optional.of(Beneficiario.builder().id(1).ativo(false).build()));
+        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
+            () -> service.criar(dados()));
+        assertEquals(HttpStatus.BAD_REQUEST, erro.getStatusCode());
+    }
+
+    @Test
+    void retornaNaoEncontradoQuandoBeneficiarioNaoExiste() {
+        when(beneficiarioRepository.findById(1)).thenReturn(Optional.empty());
+        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
+            () -> service.criar(dados()));
+        assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
+    }
+
+    @Test
+    void rejeitaQuandoRegrasNaoEstaoConfiguradas() {
+        when(regraRepository.findAll()).thenReturn(List.of());
+        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
+            () -> service.criar(dados()));
         assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
     }
 

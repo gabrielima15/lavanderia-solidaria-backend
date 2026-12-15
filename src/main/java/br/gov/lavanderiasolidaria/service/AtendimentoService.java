@@ -36,6 +36,7 @@ public class AtendimentoService {
         RegraAtendimentoRepository regraRepository
     ) {
         this.atendimentoRepository = atendimentoRepository;
+        this.agendamentoRepository = agendamentoRepository;
         this.beneficiarioRepository = beneficiarioRepository;
         this.usuarioRepository = usuarioRepository;
         this.regraRepository = regraRepository;

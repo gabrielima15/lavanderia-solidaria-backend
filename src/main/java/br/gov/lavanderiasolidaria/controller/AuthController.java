@@ -46,7 +46,9 @@ public class AuthController {
             String token = jwtService.generateToken(usuario);
             return ResponseEntity.ok(new LoginSaidaDTO(token, "Bearer", expirationMs));
         } catch (AuthenticationException exception) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            throw new org.springframework.web.server.ResponseStatusException(
+                HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos."
+            );
         }
     }
 }

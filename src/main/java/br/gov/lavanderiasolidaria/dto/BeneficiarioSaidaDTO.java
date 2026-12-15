@@ -1,15 +1,24 @@
 package br.gov.lavanderiasolidaria.dto;
 
 import java.time.LocalDateTime;
+import br.gov.lavanderiasolidaria.model.Beneficiario;
 
 public record BeneficiarioSaidaDTO(
-        Long id,
+        Integer id,
         String nome,
-        String email,
-        String documentoIndentificacao,
         String telefone,
-        Boolean presencialBalcao,
-        boolean isAtivo,
+        String documentoIdentificacao,
+        Boolean ativo,
         LocalDateTime dataRegistro
 ) {
+    public static BeneficiarioSaidaDTO fromEntity(Beneficiario beneficiario) {
+        return new BeneficiarioSaidaDTO(
+                beneficiario.getId(),
+                beneficiario.getNome(),
+                beneficiario.getTelefone(),
+                beneficiario.getDocumentoIdentificacao(),
+                beneficiario.getAtivo(),
+                beneficiario.getDataRegistro()
+        );
+    }
 }

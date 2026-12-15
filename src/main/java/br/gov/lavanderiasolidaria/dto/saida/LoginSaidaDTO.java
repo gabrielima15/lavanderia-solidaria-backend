@@ -1,3 +1,11 @@
 package br.gov.lavanderiasolidaria.dto.saida;
 
-public record LoginSaidaDTO(String token, String tipo, long expiresIn) {}
+import br.gov.lavanderiasolidaria.model.enums.TipoUsuario;
+
+public record LoginSaidaDTO(
+        String token,
+        Integer id,
+        String nome,
+        String email,
+        TipoUsuario perfil
+) {}

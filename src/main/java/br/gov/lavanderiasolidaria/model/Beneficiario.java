@@ -2,6 +2,7 @@ package br.gov.lavanderiasolidaria.model;
 
 import java.time.LocalDateTime;
 
+import br.gov.lavanderiasolidaria.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -54,5 +55,21 @@ public class Beneficiario {
         if (this.dataRegistro == null) {
             this.dataRegistro = LocalDateTime.now();
         }
+    }
+
+    public void validarAptoParaAtendimento() {
+        if (!Boolean.TRUE.equals(this.ativo)) {
+            throw new RegraNegocioException(
+                    "O beneficiário '" + this.nome + "' está inativo e não pode receber novos agendamentos ou atendimentos."
+            );
+        }
+    }
+
+    public void desativar() {
+        this.ativo = false;
+    }
+
+    public void reativar() {
+        this.ativo = true;
     }
 }

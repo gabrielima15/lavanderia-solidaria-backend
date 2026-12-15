@@ -5,5 +5,5 @@ public enum StatusLavagem {
     EM_LAVAGEM,
     EM_SECAGEM,
     PRONTO_PARA_RETIRADA,
-    ENTREGUE
+    ENTREGUE;
 }

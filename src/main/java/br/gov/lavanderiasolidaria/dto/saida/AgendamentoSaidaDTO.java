@@ -1,14 +1,18 @@
 package br.gov.lavanderiasolidaria.dto.saida;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import br.gov.lavanderiasolidaria.model.enums.StatusAgendamento;
 
 public record AgendamentoSaidaDTO(
     Integer id,
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime dataHoraInicio,
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime dataHoraFim,
+    LocalDateTime dataHoraInicio,
+    LocalDateTime dataHoraFim,
     StatusAgendamento status,
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime criadoEm,
-    Integer beneficiarioId, Integer usuarioId
+    LocalDateTime criadoEm,
+    @JsonProperty("id_beneficiario") Integer beneficiarioId,
+    @JsonProperty("id_colaborador") Integer usuarioId,
+    String nomeBeneficiario
 ) {}

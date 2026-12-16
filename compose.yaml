@@ -1,9 +1,23 @@
+# Alternativa local isolada (publica na porta 5436).
+# Por padrao, o backend usa o container PostgreSQL ja existente
+# (postgres20262, host porta 5435, banco "lavanderiasolidaria") —
+# veja spring.datasource.url em application.properties.
 services:
   postgres:
-    image: 'postgres:latest'
+    image: 'postgres:17'
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      - 'POSTGRES_DB=lavanderia'
+      - 'POSTGRES_USER=lavanderia'
+      - 'POSTGRES_PASSWORD=lavanderia'
     ports:
-      - '5432'
+      - '5436:5432'
+    volumes:
+      - 'lavanderia-pgdata:/var/lib/postgresql/data'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lavanderia -d lavanderia']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lavanderia-pgdata:

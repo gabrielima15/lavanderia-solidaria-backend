@@ -2,6 +2,7 @@ package br.gov.lavanderiasolidaria.service;
 
 import java.time.LocalDateTime;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,19 +28,22 @@ public class AtendimentoService {
     private final BeneficiarioRepository beneficiarioRepository;
     private final UsuarioRepository usuarioRepository;
     private final RegraAtendimentoRepository regraRepository;
+    private final int maquinasDisponiveis;
 
     public AtendimentoService(
         AtendimentoRepository atendimentoRepository,
         AgendamentoRepository agendamentoRepository,
         BeneficiarioRepository beneficiarioRepository,
         UsuarioRepository usuarioRepository,
-        RegraAtendimentoRepository regraRepository
+        RegraAtendimentoRepository regraRepository,
+        @Value("${lavanderia.maquinas-disponiveis:2}") int maquinasDisponiveis
     ) {
         this.atendimentoRepository = atendimentoRepository;
         this.agendamentoRepository = agendamentoRepository;
         this.beneficiarioRepository = beneficiarioRepository;
         this.usuarioRepository = usuarioRepository;
         this.regraRepository = regraRepository;
+        this.maquinasDisponiveis = maquinasDisponiveis;
     }
 
     @Transactional
@@ -71,6 +75,13 @@ public class AtendimentoService {
             if (!agendamento.getBeneficiario().getId().equals(beneficiario.getId())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O agendamento não pertence ao beneficiário informado.");
             }
+            if (agendamento.getStatus() == br.gov.lavanderiasolidaria.model.enums.StatusAgendamento.CANCELADO
+                || agendamento.getStatus() == br.gov.lavanderiasolidaria.model.enums.StatusAgendamento.CONCLUIDO) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Este agendamento não aceita entrada.");
+            }
+            if (atendimentoRepository.existsByAgendamentoId(agendamento.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "A entrada deste agendamento já foi registrada.");
+            }
         }
 
         Atendimento atendimento = Atendimento.builder()
@@ -100,6 +111,13 @@ public class AtendimentoService {
         if (!proximoPasso) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, "Transição de status inválida para o fluxo de lavagem."
+            );
+        }
+
+        if (novoStatus == StatusLavagem.EM_LAVAGEM
+            && atendimentoRepository.countByStatus(StatusLavagem.EM_LAVAGEM) >= maquinasDisponiveis) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Todas as máquinas estão ocupadas."
             );
         }
 

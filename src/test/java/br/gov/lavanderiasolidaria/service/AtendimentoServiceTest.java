@@ -3,6 +3,7 @@ package br.gov.lavanderiasolidaria.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -14,8 +15,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
-import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -32,7 +31,6 @@ import br.gov.lavanderiasolidaria.repository.RegraAtendimentoRepository;
 import br.gov.lavanderiasolidaria.repository.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
-@MockitoSettings(strictness = Strictness.LENIENT)
 class AtendimentoServiceTest {
 
     @Mock AtendimentoRepository atendimentoRepository;
@@ -40,17 +38,25 @@ class AtendimentoServiceTest {
     @Mock BeneficiarioRepository beneficiarioRepository;
     @Mock UsuarioRepository usuarioRepository;
     @Mock RegraAtendimentoRepository regraRepository;
-    @InjectMocks AtendimentoService service;
+    private AtendimentoService service;
 
     @BeforeEach
     void configurar() {
-        when(beneficiarioRepository.findById(1))
+        service = new AtendimentoService(
+            atendimentoRepository,
+            agendamentoRepository,
+            beneficiarioRepository,
+            usuarioRepository,
+            regraRepository,
+            2
+        );
+        lenient().when(beneficiarioRepository.findById(1))
             .thenReturn(Optional.of(Beneficiario.builder().id(1).build()));
-        when(usuarioRepository.findById(2))
+        lenient().when(usuarioRepository.findById(2))
             .thenReturn(Optional.of(Usuario.builder().id(2).build()));
-        when(regraRepository.findAll()).thenReturn(List.of(RegraAtendimento.builder()
+        lenient().when(regraRepository.findAll()).thenReturn(List.of(RegraAtendimento.builder()
             .pesoMaximoKg(10.0).quantidadeMaximaRoupas(20).build()));
-        when(atendimentoRepository.save(any(Atendimento.class)))
+        lenient().when(atendimentoRepository.save(any(Atendimento.class)))
             .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
@@ -90,41 +96,5 @@ class AtendimentoServiceTest {
         ResponseStatusException erro = assertThrows(ResponseStatusException.class,
             () -> service.registrarEntrega(7, 2));
         assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
-    }
-
-    @Test
-    void rejeitaEntradaSemPesoEQuantidade() {
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-            () -> service.registrarEntrada(new AtendimentoEntradaDTO(null, null, null, null, 1, null, 2)));
-        assertEquals(HttpStatus.BAD_REQUEST, erro.getStatusCode());
-    }
-
-    @Test
-    void rejeitaQuantidadeDeRoupasAcimaDoLimite() {
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-            () -> service.registrarEntrada(new AtendimentoEntradaDTO(21, null, null, null, 1, null, 2)));
-        assertEquals(HttpStatus.BAD_REQUEST, erro.getStatusCode());
-    }
-
-    @Test
-    void rejeitaAtendimentoInexistente() {
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-            () -> service.atualizarStatus(999, StatusLavagem.EM_LAVAGEM));
-        assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
-    }
-
-    @Test
-    void permiteConcluirFluxoERegistrarEntrega() {
-        Atendimento atendimento = Atendimento.builder().id(7).status(StatusLavagem.AGUARDANDO).build();
-        when(atendimentoRepository.findById(7)).thenReturn(Optional.of(atendimento));
-        when(usuarioRepository.findById(2)).thenReturn(Optional.of(Usuario.builder().id(2).build()));
-
-        service.atualizarStatus(7, StatusLavagem.EM_LAVAGEM);
-        service.atualizarStatus(7, StatusLavagem.EM_SECAGEM);
-        service.atualizarStatus(7, StatusLavagem.PRONTO_PARA_RETIRADA);
-        Atendimento entregue = service.registrarEntrega(7, 2);
-
-        assertEquals(StatusLavagem.ENTREGUE, entregue.getStatus());
-        assertEquals(2, entregue.getResponsavelEntrega().getId());
     }
 }

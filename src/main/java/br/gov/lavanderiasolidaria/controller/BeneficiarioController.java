@@ -93,6 +93,30 @@ public class BeneficiarioController {
         return ResponseEntity.ok(resultados);
     }
 
+    @GetMapping
+    public ResponseEntity<List<BeneficiarioSaidaDTO>> buscar(
+        @RequestParam(required = false, name = "documento_identificacao") String documento,
+        @RequestParam(required = false) String CPF,
+        @RequestParam(required = false) String email
+    ) {
+        if ((documento == null || documento.isBlank())
+            && (CPF == null || CPF.isBlank())
+            && (email == null || email.isBlank())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Informe um documento para localizar o beneficiário."
+            );
+        }
+
+        String documentoBusca = (documento != null && !documento.isBlank()) ? documento.trim() : CPF;
+        List<BeneficiarioSaidaDTO> resultados = beneficiarioRepository
+            .findByDocumentoIdentificacao(documentoBusca.trim())
+            .stream()
+            .map(this::toDTO)
+            .toList();
+
+        return ResponseEntity.ok(resultados);
+    }
+
     @GetMapping("/buscar/documento")
     public ResponseEntity<List<BeneficiarioSaidaDTO>> buscarPorDocumento(
         @RequestParam String documento

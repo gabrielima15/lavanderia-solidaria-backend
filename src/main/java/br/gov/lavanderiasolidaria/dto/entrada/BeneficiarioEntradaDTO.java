@@ -1,5 +1,9 @@
 package br.gov.lavanderiasolidaria.dto.entrada;
-import jakarta.validation.constraints.*;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record BeneficiarioEntradaDTO(
     @NotBlank(message = "O nome é obrigatório.")
@@ -19,8 +23,10 @@ public record BeneficiarioEntradaDTO(
     )
     String documentoIdentificacao,
 
-    // Opcional para permitir cadastro presencial no balcão.
-    // Null ou vazio são aceitos; se preenchido, exige no mínimo 8 caracteres.
+    @Email(message = "Informe um e-mail válido.")
+    @Size(max = 150, message = "O e-mail deve ter no máximo 150 caracteres.")
+    String email,
+
     @Pattern(
         regexp = "^$|^.{8,}$",
         message = "A senha, quando informada, deve ter no mínimo 8 caracteres."
@@ -28,4 +34,10 @@ public record BeneficiarioEntradaDTO(
     String senha,
 
     Boolean ativo
-) {}
+) {
+    public BeneficiarioEntradaDTO {
+        if (email != null) {
+            email = email.isBlank() ? null : email.trim();
+        }
+    }
+}

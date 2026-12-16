@@ -54,8 +54,10 @@ public class AgendamentoService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Beneficiário inativo não pode agendar.");
         }
 
-        Usuario usuario = usuarioRepository.findById(dados.usuarioId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário responsável não encontrado."));
+        Usuario usuario = dados.usuarioId() == null
+            ? null
+            : usuarioRepository.findById(dados.usuarioId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário responsável não encontrado."));
 
         RegraAtendimento regra = obterRegra();
         validarIntervaloMinimo(beneficiario.getId(), dados.dataHoraInicio(), regra);

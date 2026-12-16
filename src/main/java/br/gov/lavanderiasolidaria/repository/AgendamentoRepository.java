@@ -17,6 +17,13 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
     List<Agendamento> findByDataHoraInicioBetween(LocalDateTime inicio, LocalDateTime fim);
 
     @Query("""
+        SELECT a FROM Agendamento a
+        LEFT JOIN FETCH a.beneficiario
+        LEFT JOIN FETCH a.usuarioRegistro
+        """)
+    java.util.List<br.gov.lavanderiasolidaria.model.Agendamento> findAllWithBeneficiario();
+
+    @Query("""
         SELECT COUNT(a)
         FROM Agendamento a
         WHERE a.status = br.gov.lavanderiasolidaria.model.enums.StatusAgendamento.AGENDADO
